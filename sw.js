@@ -1,4 +1,4 @@
-const V='pliage-27',F=['./','index.html','manifest.json','icon.png','scan.js','dxf.js','pdf.min.mjs','pdf.worker.min.mjs'];
+const V='pliage-28',F=['./','index.html','manifest.json','icon.png','scan.js','dxf.js','pdf.min.mjs','pdf.worker.min.mjs'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('pliage-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
