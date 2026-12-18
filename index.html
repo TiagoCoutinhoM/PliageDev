@@ -338,7 +338,7 @@ function calcB0(s){const{R,K,mes,k}=tool(s),T=s.T,b=s.b;if(!(T>0&&T<=20))return{
  const ri=i=>sd[i].x?0:sd[i].r;if(ri(0)+ri(1)+2*T>=b.l||ri(2)+ri(3)+2*T>=b.L)return{err:'Les retours se touchent : raccourcis-les.'};
  // coin du côté i contre le côté n : e = bord de la découpe, du bord libre jusqu'au début du pli du retour (ye)
  const ys=q=>q.ar+B.arc/2,cut=(i,n)=>{const N=sd[n],M=sd[i],F=(w,e,ye)=>{let x=e[0][0];for(let k=1;k<e.length;k++)if(M.ar>=e[k-1][1]&&e[k][1]>e[k-1][1])x=e[k-1][0]+(e[k][0]-e[k-1][0])*Math.min(1,(M.ar-e[k-1][1])/(e[k][1]-e[k-1][1]));return{w,e,ye,r1:x}};if(!N.h)return F(0,[[0,0]],0);const P=N.aw-d/2,q=P+T+JEU;if(N.u!==M.u)return F(q,[[q,0]],0);const K=oc(i,n),w=K==='o'?P:K==='c'?P+T+JC:q;
-  if(!M.r)return F(w,[[w,0]],0);if(M.x){if(!N.x)return F(w,[[w,0]],0);if((s.b.rq==='l'||s.b.rq==='d')&&K!=='c'){const lg=s.b.rq==='l'&&(i<2)===((s.b.rl||s.b.out)==='L'),x=lg?P-N.r+T+.2:P+.3;return F(w,[[x,0],[x,M.ar],[K==='o'?P+.3:w,M.ar]],M.ar)}const m=Math.min(M.r,N.r),k=M.r-m,x=P-m+T+.2;return F(w,[[x,0],...(k>.05?[[x,k]]:[]),[K==='o'?P+.3:w,M.ar]],M.ar)}
+  if(!M.r)return F(w,[[w,0]],0);if(M.x){if(!N.x)return F(w,[[w,0]],0);if(s.b.rq==='l'||s.b.rq==='d'){const lg=s.b.rq==='l'&&(i<2)===((s.b.rl||s.b.out)==='L'),x=lg?P-N.r+T+.2:P+.3;return F(w,[[x,0],[x,M.ar],[K==='o'?P+.3:w,M.ar]],M.ar)}const m=Math.min(M.r,N.r),k=M.r-m,x=P-m+T+.2;return F(w,[[x,0],...(k>.05?[[x,k]]:[]),[K==='o'?P+.3:w,M.ar]],M.ar)}
   return F(w,N.r&&!N.x?[[P+M.r+JR,0],[P+B.out+JR,M.r-B.out],[q,ys(M)]]:[[q,0],[q,ys(M)]],ys(M))};
  const loc=(h,v)=>{if(!(sd[h].h&&sd[v].h))return[[0,0]];const A=cut(h,v),C=cut(v,h),p=[...A.e,[A.w,A.ye],[A.w,C.w],[C.ye,C.w],...C.e.map(([x,y])=>[y,x]).reverse()];return p.filter((q,i)=>!i||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.01)};
  const slit=(h,v)=>{if(!(sd[h].h&&sd[v].h)||sd[h].u!==sd[v].u)return null;if(oc(h,v)==='c')return null;const A=cut(h,v),C=cut(v,h);return oc(v,h)==='o'?[[A.w,C.w],[A.w,sd[h].aw+1]]:[[A.w,C.w],[sd[v].aw+1,C.w]]};
@@ -470,7 +470,7 @@ function quadB(s,r){const b=s.b,T=s.T,d=r.d,dd=i=>dB(r,i),sd=r.sd,l2=b.l2??b.l,d
    if(N.h)o.w=N.u!==M.u||O==='i'?q:O==='c'?(T+JC+T*cp)/S:0;if(!M.r)return o;const R=M.r,A=d/2;
   if(!N.h){o.p=[[0,A],[M.x?0:Math.max(0,R*c/S),R]];return o}
   if(N.u!==M.u){o.p=[[q,A],[q,R]];return o}
-  if(M.x){if(!N.x)o.p=[[o.w,A],[o.w,R]];else if((b.rq==='l'||b.rq==='d')&&O!=='c'){const lg=b.rq==='l'&&(i<2)===((b.rl||b.out)==='L'),x=-(N.r-T-.2)/Math.tan(th/2),w0=O==='o'?.3:o.w;o.p=lg?[[w0,A],[x,A],[x,R]]:[[w0,A],[.3,A],[.3,R]];if(lg)o.rl=[w0,A]}else{const m=Math.min(R,N.r),x=-(m-T-.2)/Math.tan(th/2);o.p=[[O==='o'?.3:o.w,A],[x,m]];if(R-m>.05)o.p.push([x,R])}return o}
+  if(M.x){if(!N.x)o.p=[[o.w,A],[o.w,R]];else if(b.rq==='l'||b.rq==='d'){const lg=b.rq==='l'&&(i<2)===((b.rl||b.out)==='L'),x=-(N.r-T-.2)/Math.tan(th/2),w0=O==='o'?.3:o.w;o.p=lg?[[w0,A],[x,A],[x,R]]:[[w0,A],[.3,A],[.3,R]];if(lg)o.rl=[w0,A]}else{const m=Math.min(R,N.r),x=-(m-T-.2)/Math.tan(th/2);o.p=[[O==='o'?.3:o.w,A],[x,m]];if(R-m>.05)o.p.push([x,R])}return o}
   o.p=N.r&&!N.x?[[q,mt],...[u0,R].map(m=>[Math.max(m*c+G,m*c+m+JR)/S,m])]:[[q,mt],[(R*cp+G)/S,R]];return o};
  const K=fr.map((f,i)=>[cut(i,0),cut(i,1)]),tz=(i,z,t)=>z?fr[i].L-t:t;
  // points d'un bout, du bord libre vers le fond
@@ -483,7 +483,8 @@ function quadB(s,r){const b=s.b,T=s.T,d=r.d,dd=i=>dB(r,i),sd=r.sd,l2=b.l2??b.l,d
  const x0=Math.min(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),sf=p=>[p[0]-x0,p[1]-y0],ax=[];
  sd.forEach((q,i)=>{if(!q.h)return;const f=fr[i];ax.push({i,g:r.isO(i)?'O':'I',u:q.u,a:sf(W(i,[K[i][0].w,-dd(i)/2])),b:sf(W(i,[f.L-K[i][1].w,-dd(i)/2]))});if(q.r)ax.push({i,r:1,g:r.rd(i)==='bas'?'rb':'rh',u:r.rd(i),a:sf(W(i,ret(i,pa(K[i][0]),d/2))),b:sf(W(i,ret(i,f.L-pa(K[i][1]),d/2)))})});
  ax.forEach(a=>{const f=fr[a.i],R=!a.r&&ax.find(v=>v.i===a.i&&v.r),[p,q]=R?[R.a,R.b]:[0,1].map(z=>sf(W(a.i,ep(a.i,z)[0]))),l=Math.hypot(a.b[0]-a.a[0],a.b[1]-a.a[1]),u=[(a.b[0]-a.a[0])/l,(a.b[1]-a.a[1])/l],n=[u[1],-u[0]],e=[q[0]-p[0],q[1]-p[1]],D=n[0]*e[1]-n[1]*e[0],g=c=>((p[0]-c[0])*e[1]-(p[1]-c[1])*e[0])/D;a.n=n;a.l=l;a.v=[g(a.a),g(a.b)];a.p=[a.a.slice(),u]});
- const rD=Math.max(3,Math.round((2*T+r.R)*2)/2),rel=[];if(b.th){co.forEach(([h,v])=>{if(!sd[h].h||!sd[v].h)return;const a=W(h,[0,-dd(h)/2]),e=fr[h].e,c=W(v,[0,-dd(v)/2]),g=fr[v].e,D=e[0]*g[1]-e[1]*g[0];if(Math.abs(D)<1e-9)return;const u=((c[0]-a[0])*g[1]-(c[1]-a[1])*g[0])/D;rel.push([...sf([a[0]+e[0]*u,a[1]+e[1]*u]),rD])});sd.forEach((q,i)=>[0,1].forEach(z=>{const k=K[i][z];if(k.rl)rel.push([...sf(W(i,ret(i,tz(i,z,k.rl[0]),k.rl[1]))),rD])}))}
+ // plus de trou rond au coin : un ancien réglage « trou au coin » resté dans un bac est ignoré
+ const rD=0,rel=[];
  const FX=Math.max(...P.map(p=>p[0]))-x0,FY=Math.max(...P.map(p=>p[1]))-y0;ax.forEach(a=>{for(const p of[a.a,a.b]){p[0]=Math.max(0,Math.min(FX,p[0]));p[1]=Math.max(0,Math.min(FY,p[1]))}});return{C,c:C.map(sf),fr,K,ret,tz,W,ax,out:P.map(sf),slit:slit.map(z=>z&&z.map(sf)),rel,rD,FX,FY}}
 function flatQ(o,s,r,bx,by,bw,bh,pal,z,full){const q=r.q,k=Math.min((bw-34)/q.FX,(bh-26)/q.FY),x0=bx+(bw-q.FX*k)/2+3,y0=by+(bh+q.FY*k)/2+3,X=p=>[x0+p[0]*k,y0-p[1]*k],no=g=>r.st.findIndex(t=>t.g===g)+1;o.poly(q.out.map(X),pal.fill,pal.ink,.55);trP(o,r,X,pal.ink,pal.fill==='#2b2f36'?'#14171b':pal.fill==='#ffffff'?'#d9dce1':'#ffffff');
  q.slit.forEach(c=>{if(c){const[a,b]=c.map(X);o.line(a[0],a[1],b[0],b[1],pal.ink,.3)}});
