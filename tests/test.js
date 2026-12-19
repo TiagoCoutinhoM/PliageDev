@@ -97,6 +97,8 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   w = await p.evaluate(() => window.__t.R.w);
   ok(!w.some(t => /Matrice V/.test(t)), 'matrice sans longueur : toute la presse');
   for (const [k, v] of [['alu', '6,5'], ['th', '90'], ['tp', '20'], ['tm', '30'], ['mrm', '15'], ['mg', '20']]) await p.fill('#x-' + k, v);
+  // d'abord sans laser ni ébavurage, pour vérifier le calcul de l'atelier seul
+  await p.fill('#x-eb', '0'); for (const e of await p.$$('#lpz input[data-k="r"]')) await e.fill('0');
   await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(300);
   const unit = await p.evaluate(() => { const t = window.__t, R = t.R; return R.kg; });
   const txt = await p.textContent('#pxl');
@@ -104,7 +106,7 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   const m = txt.match(/([\d\s]+,\d\d) CHF HT la pièce/); const prixU = m ? +m[1].replace(/\s/g, '').replace(',', '.') : NaN;
   const att = (unit * 1.1 * 6.5 + (15 + 70 / 60) * 1.5) * 1.2;
   ok(Math.abs(prixU - att) < 0.01, `prix à l'heure sur la feuille : ${prixU} CHF (attendu ${att.toFixed(2)})`);
-  ok(/1 min 10 s la pièce \(2 plis\)/.test(txt), 'temps de la pièce affiché');
+  ok(/pliage 1 min 10 s \(2 plis\)/.test(txt), 'temps de la pièce affiché');
   ok(/CHF HT la pièce/.test(txt) && !/€/.test(txt), 'prix en CHF seulement tant que le taux est vide');
   const dl = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'latin1') : ''; };
   const dv = async c => { await p.click('#bdev'); await p.waitForTimeout(200); const r = await dl(`#dvb button[data-c="${c}"]`); await p.click('#dvx'); return r; };
@@ -116,6 +118,15 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(Math.abs(eu - prixU * 1.06) < 0.02, `prix en € avec le taux : ${eu} € pour ${prixU} CHF`);
   const de = await dv('€');
   ok(de.startsWith('%PDF-') && de.includes('DEVIS') && de.includes('\x80') && de.includes('TVA 20 %') && de.includes('1 CHF = 1,06'), 'devis € avec le signe €, TVA 20 % et le taux');
+  // laser par paliers : 450 pour 1 pièce, 380 dès 2, 300 dès 10 ; ébavurage au taux de l'atelier
+  await p.click('nav button:has-text("Outil")'); await p.waitForTimeout(150);
+  const rr = await p.$$('#lpz input[data-k="r"]'); for (const [i, v] of ['450', '380', '300'].entries()) await rr[i].fill(v);
+  await p.fill('#x-eb', '30');
+  await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(200);
+  const tier = async q => { await p.fill('#i-qte', q); await p.waitForTimeout(200); return (await p.textContent('#pxl')).match(/à (\d+)\/h/)?.[1]; };
+  ok(await tier('1') === '450' && await tier('5') === '380' && await tier('12') === '300', 'laser : taux par paliers (1 → 450, 5 → 380, 12 → 300)');
+  ok(/laser \d+ s, ébavurage/.test(await p.textContent('#pxl')), 'temps de laser et d\'ébavurage affichés');
+  await p.fill('#i-qte', '1');
   await p.reload(); await p.waitForFunction(() => window.__t);
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('pliage-db')).prix.alu) === 6.5, 'prix gardés après rechargement');
 

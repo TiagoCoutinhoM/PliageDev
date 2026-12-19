@@ -15,7 +15,7 @@ Elle marche sur téléphone, tablette et ordinateur, et s'installe comme une app
 - Matière, épaisseur, V de la matrice, poinçon, et la vraie perte grâce au pli d'essai
 - Contrôle de la presse : longueur, force, pièce qui tape dans le poinçon ou le tablier
 - Mes outils : longueur de chaque matrice et de chaque poinçon, col de cygne ou non. L'appli prévient quand un pli est trop long pour l'outil
-- Mes prix : en CHF ou en €, avec le taux pour l'autre monnaie. Matière au kg, travail à l'heure (temps par pièce, temps par pli, mise en route en minutes), chute, marge, TVA en CHF et en €. Le prix s'affiche sur la feuille, et le devis PDF sort pour une pièce ou une commande
+- Mes prix : en CHF ou en €, avec le taux pour l'autre monnaie. Matière au kg, découpe laser (vitesses de coupe, taux horaire par paliers selon la quantité), ébavurage, pliage à l'heure (temps par pièce, temps par pli, mise en route en minutes), chute, marge, TVA en CHF et en €. Le prix s'affiche sur la feuille, et le devis PDF sort pour une pièce ou une commande
 - Feuille d'atelier PDF, DXF avec calques (contour, plis en haut, plis en bas)
 - Commandes : imbrication des pièces dans la tôle, DXF découpe
 - Plan client PDF, photo d'une pièce ou dessin → DXF
