@@ -1,0 +1,102 @@
+// Tests automatiques de l'appli : node tests/test.js
+// Lance un petit serveur local, ouvre l'appli dans Chromium et vérifie
+// les calculs, les écrans principaux et les exports PDF / DXF.
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+const server = http.createServer((q, r) => {
+  let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html';
+  const p = path.join(ROOT, f);
+  if (!p.startsWith(ROOT) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+});
+
+let fails = 0;
+const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
+const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const URL = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const errs = [];
+  const page = async (vp) => {
+    const c = await browser.newContext({ viewport: vp, acceptDownloads: true, serviceWorkers: 'block' });
+    const p = await c.newPage();
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto(URL); await p.waitForFunction(() => window.__t);
+    return p;
+  };
+
+  console.log('Calculs');
+  const p = await page({ width: 390, height: 844 });
+  const known = await p.evaluate(() => {
+    const t = window.__t, base = { ...t.S, R: '', o: null, kind: 'profil', ok: true, su: undefined, k: undefined, b: undefined, acc: undefined, h: 0, mat: 'alu', T: 2, V: 12 };
+    const run = s => { t.S = { ...base, ...s }; return t.calcA(t.S); };
+    const E = v => ({ v, m: 'ext' }), P = (a, s = 'bas') => ({ a, s });
+    return {
+      corn: run({ c: [E(50), E(50)], p: [P(90)] }).tot,
+      u: run({ c: [E(155), E(130), E(155)], p: [P(90, 'haut'), P(90, 'haut')] }).tot,
+      plat: run({ c: [E(200)], p: [] }).tot,
+      acier3: run({ mat: 'acier', T: 3, V: 25, c: [E(100), E(100)], p: [P(90)] }).tot,
+      court: run({ c: [E(3), E(50)], p: [P(90)] }).err,
+    };
+  });
+  ok(near(known.corn, 96.46), `cornière 50/50 alu 2 V12 = ${known.corn.toFixed(2)} (attendu 96,46)`);
+  ok(near(known.u, 432.92), `U 155/130/155 = ${known.u.toFixed(2)} (attendu 432,92)`);
+  ok(known.plat === 200, 'tôle plate 200 = 200');
+  ok(known.acier3 > 190 && known.acier3 < 196, `cornière 100/100 acier 3 V25 = ${known.acier3.toFixed(2)}`);
+  ok(!!known.court, 'côté trop court refusé : ' + known.court);
+
+  const fz = await p.evaluate(() => {
+    const t = window.__t, bad = []; let seed = 7, okN = 0;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+    for (let it = 0; it < 1500; it++) {
+      const n = 1 + Math.floor(rnd() * 6);
+      const c = Array.from({ length: n + 1 }, () => ({ v: Math.round(5 + rnd() * 400), m: pick(['ext', 'ext', 'vis', 'cach']) }));
+      const pp = Array.from({ length: n }, () => ({ a: pick([90, 90, 135, 45, 120, 0, 100, 30, 170]), s: pick(['bas', 'haut']) }));
+      const S = { ...t.S, c, p: pp, mat: pick(['alu', 'acier', 'inox']), T: pick([.8, 1, 1.5, 2, 3, 4, 6, 8, 10]), V: pick([6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 63, 80]), R: '', o: null, kind: 'profil', ok: true, su: undefined, k: undefined, b: undefined, acc: undefined, h: 0 };
+      let r; try { t.S = S; r = t.calcA(t.S); } catch (e) { bad.push('exception ' + e.message); continue; }
+      if (r.err) continue; okN++;
+      if (!(r.tot > 0) || !isFinite(r.tot)) bad.push('longueur à plat ' + r.tot);
+      if (c.every(x => x.m === 'ext')) { const e = c.reduce((a, x) => a + x.v, 0) - r.B.reduce((a, x) => a + x.loss, 0); if (Math.abs(e - r.tot) > 1e-6) bad.push('somme ' + e + ' ≠ ' + r.tot); }
+      try { const f = t.flat2d(t.S, r); if (f && f.out.some(q => !isFinite(q[0]) || !isFinite(q[1]))) bad.push('développé avec NaN'); } catch (e) { bad.push('flat2d ' + e.message); }
+    }
+    return { bad: bad.slice(0, 5), n: bad.length, okN };
+  });
+  ok(fz.n === 0 && fz.okN > 1000, `1500 profils au hasard : ${fz.okN} calculés, ${fz.n} problème(s) ${fz.bad.join(' ; ')}`);
+
+  console.log('Écrans et exports');
+  for (const [g, nom, dxf] of [['bnew', 'Cornière', false], ['bbac', 'Bac', true], ['bbia', 'Pièce en biais', true], ['bmod', 'Modèles'], ['bcde', 'Commande'], ['bcode', 'Coller un code']]) {
+    await p.goto(URL); await p.waitForFunction(() => window.__t);
+    await p.click(`#home [data-go="${g}"]`); await p.waitForTimeout(500);
+    ok(errs.length === 0, `${nom} s'ouvre sans erreur`);
+    if (dxf === undefined) continue;
+    await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(500);
+    for (const [sel, ext] of [['#bpdf', 'pdf'], ...(dxf ? [['#bdxf', 'dxf']] : [])]) {
+      const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click(sel)]);
+      if (!d) { ok(false, `${nom} : ${ext.toUpperCase()} téléchargé`); continue; }
+      const txt = fs.readFileSync(await d.path(), 'latin1');
+      const valid = ext === 'pdf' ? txt.startsWith('%PDF-') && txt.trimEnd().endsWith('%%EOF') : /SECTION/.test(txt) && /\bEOF\s*$/.test(txt) && /CONTOUR/.test(txt);
+      ok(valid, `${nom} : ${ext.toUpperCase()} valide (${txt.length} octets)`);
+    }
+  }
+
+  const d = await page({ width: 1280, height: 900 });
+  await d.waitForTimeout(300);
+  ok(errs.length === 0, 'écran ordinateur sans erreur');
+  await d.click('#home [data-go="bnew"]'); await d.waitForTimeout(400);
+  await d.keyboard.type('120'); await d.keyboard.press('Enter'); await d.keyboard.type('80'); await d.waitForTimeout(200);
+  const a = await d.evaluate(() => window.__t.S.c[0].v);
+  await d.keyboard.press('Control+z'); await d.waitForTimeout(200);
+  const z = await d.evaluate(() => window.__t.S.c[0].v);
+  ok(a === 80 && z === 50, `clavier : saisie (${a}) puis Ctrl+Z (${z})`);
+
+  if (errs.length) console.log('Erreurs JavaScript :\n  ' + errs.join('\n  '));
+  await browser.close(); server.close();
+  console.log(fails ? `\n${fails} test(s) en échec` : '\nTout est bon.');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
