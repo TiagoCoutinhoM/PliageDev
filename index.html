@@ -782,9 +782,17 @@ function sleeveA(s,a){const z=secA(s);if(z.err)return z;const n=s.p.length;if(!n
  const ln=(i,e)=>{const q=S0[i],p=offA(q.p,dl+e);return{p,u:q.u}},ix=(A,B)=>{const D=A.u[0]*B.u[1]-A.u[1]*B.u[0];if(Math.abs(D)<1e-9)return null;const w=((B.p[0]-A.p[0])*B.u[1]-(B.p[1]-A.p[1])*B.u[0])/D;return[A.p[0]+A.u[0]*w,A.p[1]+A.u[1]*w]};
  const V=[];for(let i=0;i<n;i++){const e=-gg(i)*t/2,q=ix(ln(i,e),ln(i+1,e));if(!q)return{err:'Pli trop plat pour un couvre-joint.'};V.push(q)}
  const E0=offA(O[0],dl-gg(0)*t/2),E1=offA(O[O.length-1],dl-gg(n-1)*t/2),dt=(a,b,u)=>(b[0]-a[0])*u[0]+(b[1]-a[1])*u[1];
- const cv=[dt(E0,V[0],S0[0].u),...V.slice(1).map((v,i)=>dt(V[i],v,S0[i+1].u)),dt(V[n-1],E1,S0[n].u)];if(cv.some(v=>!(v>.5)))return{err:'Le couvre-joint ne tient pas dans ce profil.'};
- const s2={...EX(),c:cv.map(v=>({v:Math.round(v*10)/10,m:'ext'})),p:s.p.map(p=>({a:p.a,s:p.s})),h:s.h,o:null,mat:a.mat||s.mat,T:t,V:autoV(t)||s.V,R:'',W:a.L||150,inf:{piece:'Couvre-joint',long:String(a.L||150)},ok:true,kind:'profil'};delete s2.su;
- const r2=calc0(s2);if(r2.err)return{err:'Couvre-joint : '+r2.err};const m0=offA(O[0],dl),P2=path(s2,r2,r2.B.map(()=>1),1).o.map(q=>[q[0]+m0[0],q[1]+m0[1],q[2]]),gap=Math.min(...P2.map(p=>dPoly(p,O)))-(T+t)/2;if(gap<-.02)return{err:'Le couvre-joint touche la tôle.'};return{s:s2,m0,P2,gap,z}}
+ const cv=[dt(E0,V[0],S0[0].u),...V.slice(1).map((v,i)=>dt(V[i],v,S0[i+1].u)),dt(V[n-1],E1,S0[n].u)];
+ // plis fermés (< 90°) : la cote extérieure se prend à la tangente du pli, pas à l'arête virtuelle
+ const R2=tool({...s,mat:a.mat||s.mat,T:t,V:autoV(t)||s.V,R:''}).R,adj=s.p.map(p=>{const th=180-p.a;return p.a<90?(R2+t)*(Math.tan(th*rad/2)-1):0});adj.forEach((d,i)=>{cv[i]-=d;cv[i+1]-=d});if(cv.some(v=>!(v>.5)))return{err:'Le couvre-joint ne tient pas dans ce profil.'};
+ // profil qui se referme : on raccourcit le bout qui vient taper dans la tôle, pour garder le jeu
+ const u0=S0[0].u;let c0=0,c1=0,last;for(let it=0;it<80;it++){const cw=cv.slice();cw[0]-=c0;cw[n]-=c1;if(cw[0]<5||cw[n]<5)break;
+  const s2={...EX(),c:cw.map(v=>({v:Math.round(v*10)/10,m:'ext'})),p:s.p.map(p=>({a:p.a,s:p.s})),h:s.h,o:null,mat:a.mat||s.mat,T:t,V:autoV(t)||s.V,R:'',W:a.L||150,inf:{piece:'Couvre-joint',long:String(a.L||150)},ok:true,kind:'profil'};delete s2.su;
+  const r2=calc0(s2);if(r2.err)return{err:'Couvre-joint : '+r2.err};const b0=offA(O[0],dl),m0=[b0[0]+u0[0]*c0,b0[1]+u0[1]*c0],Q=path(s2,r2,r2.B.map(()=>1),1).o,P2=Q.map(q=>[q[0]+m0[0],q[1]+m0[1],q[2]]),gap=Math.min(...P2.map(p=>dPoly(p,O)))-(T+t)/2;
+  // jeu d'un bout du couvre-joint contre une partie éloignée de la tôle (profil qui se referme)
+  const far=ph=>{const Of=O.filter(q=>Math.abs(q[3]-ph)>2);let m=1e9;if(Of.length<2)return m;P2.forEach((p,k)=>{if(Q[k][3]!==ph)return;for(let i=1;i<Of.length;i++)if(Of[i][3]===Of[i-1][3])m=Math.min(m,dSeg(p,Of[i-1],Of[i]))});return m-(T+t)/2},f0=far(0),f1_=far(2*n);
+  last={s:s2,m0,P2,gap,z,cut:c0+c1};if(f0<j-.05)c0+=.5;else if(f1_<j-.05)c1+=.5;else return last}
+ return last&&last.gap>=-.02?last:{err:'Le couvre-joint touche la tôle.'}}
 // dilatation d'angle : une bande pliée (ou tout le profil, entaillé) dans chaque coin d'une suite
 const jeuD=a=>Math.min(1,Math.max(.5,a.jeu??.5));
 function cornA(s,a){if(!multi(s))return{err:'Pas de coin ici : fais une suite qui tourne (balcon, cadre).'};const Z=suite(s);if(Z.err)return{err:Z.err};const z=secA(s);if(z.err)return z;
