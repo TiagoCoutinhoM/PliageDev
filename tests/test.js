@@ -101,12 +101,19 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   const unit = await p.evaluate(() => { const t = window.__t, R = t.R; return R.kg; });
   const txt = await p.textContent('#pxl');
   // 1 pièce : (kg × 1,10 × 6,5 + 2 plis × 1,2 + découpe) + 15, puis + 20 %
-  const m = txt.match(/([\d\s]+,\d\d) € HT la pièce/); const prixU = m ? +m[1].replace(/\s/g, '').replace(',', '.') : NaN;
+  const m = txt.match(/([\d\s]+,\d\d) CHF HT la pièce/); const prixU = m ? +m[1].replace(/\s/g, '').replace(',', '.') : NaN;
   const sansDec = ((unit * 1.1 * 6.5 + 2 * 1.2) + 15) * 1.2;
-  ok(prixU > sansDec && prixU < sansDec + 4, `prix sur la feuille : ${prixU} € (matière + plis + mise en route ≈ ${sansDec.toFixed(2)} + découpe)`);
-  const [dv] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#bdev')]);
-  const dt = dv ? fs.readFileSync(await dv.path(), 'latin1') : '';
-  ok(dt.startsWith('%PDF-') && dt.includes('Devis') && dt.includes('\x80'), 'devis PDF avec le signe €');
+  ok(prixU > sansDec && prixU < sansDec + 4, `prix sur la feuille : ${prixU} CHF (matière + plis + mise en route ≈ ${sansDec.toFixed(2)} + découpe)`);
+  ok(/CHF HT la pièce/.test(txt) && !/€/.test(txt), 'prix en CHF seulement tant que le taux est vide');
+  const dl = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'latin1') : ''; };
+  const dc = await dl('#bdev button[data-c="CHF"]');
+  ok(dc.startsWith('%PDF-') && dc.includes('Devis') && dc.includes('CHF') && dc.includes('TVA 8,1 %'), 'devis CHF, TVA 8,1 %');
+  await p.click('nav button:has-text("Outil")'); await p.waitForTimeout(150); await p.fill('#x-tx', '1,06');
+  await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(300);
+  const t2 = await p.textContent('#pxl'), e = t2.match(/\(([\d\s]+,\d\d) €/), eu = e ? +e[1].replace(/\s/g, '').replace(',', '.') : NaN;
+  ok(Math.abs(eu - prixU * 1.06) < 0.02, `prix en € avec le taux : ${eu} € pour ${prixU} CHF`);
+  const de = await dl('#bdev button[data-c="€"]');
+  ok(de.startsWith('%PDF-') && de.includes('\x80') && de.includes('TVA 20 %') && de.includes('1 CHF = 1,06'), 'devis € avec le signe €, TVA 20 % et le taux');
   await p.reload(); await p.waitForFunction(() => window.__t);
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('pliage-db')).prix.alu) === 6.5, 'prix gardés après rechargement');
 
