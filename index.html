@@ -1246,12 +1246,12 @@ function take(j){const D=(Array.isArray(j.doutes)?j.doutes:[]).filter(x=>x&&type
  $('doubt').replaceChildren(...D.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}
 
 // ---------- mes outils et mes prix
-var ou={V:{},P:[{r:1,l:0,c:0},{r:3,l:0,c:0}]},px={alu:0,acier:0,inox:0,th:0,tp:20,tm:30,mrm:15,ch:10,mg:0,tva:20,tvc:8.1,tx:0,dev:'CHF',ent:'',ent2:'',ent3:''};
+var ou={V:{},P:[{r:1,l:0,c:0},{r:3,l:0,c:0}]},px={alu:0,acier:0,inox:0,th:0,tp:45,tm:30,mrm:15,ch:10,mg:0,tva:20,tvc:8.1,tx:0,dev:'CHF',ent:'',ent2:'',ent3:''};
 const PXN=['alu','acier','inox','th','tp','tm','mrm','ch','mg','tva','tvc','tx'],PXT=['dev','ent','ent2','ent3'];
 function ingX(o){const q=o.outils;ou={V:{},P:[{r:1,l:0,c:0},{r:3,l:0,c:0}]};if(q?.t==='outils'){if(q.V&&typeof q.V==='object')for(const[k,v]of Object.entries(q.V))if(+k>0&&+v>0)ou.V[k]=+v;if(q.d)ou.d=q.d;if(Array.isArray(q.P)&&q.P.length)ou.P=q.P.filter(p=>p&&+p.r>=0).map(p=>({r:+p.r,l:+p.l>0?+p.l:0,c:p.c?1:0}))}
- const z=o.prix;px={alu:0,acier:0,inox:0,th:0,tp:20,tm:30,mrm:15,ch:10,mg:0,tva:20,tvc:8.1,tx:0,dev:'CHF',ent:'',ent2:'',ent3:''};if(z?.t==='prix'){PXN.forEach(k=>{if(+z[k]>=0)px[k]=+z[k]});PXT.forEach(k=>{if(typeof z[k]==='string')px[k]=z[k].slice(0,80)});}if(px.dev!=='€')px.dev='CHF'
+ const z=o.prix;px={alu:0,acier:0,inox:0,th:0,tp:45,tm:30,mrm:15,ch:10,mg:0,tva:20,tvc:8.1,tx:0,dev:'CHF',ent:'',ent2:'',ent3:''};if(z?.t==='prix'){PXN.forEach(k=>{if(+z[k]>=0)px[k]=+z[k]});if(z.v!==2&&z.tp===20)px.tp=45;PXT.forEach(k=>{if(typeof z[k]==='string')px[k]=z[k].slice(0,80)});}if(px.dev!=='€')px.dev='CHF'
  prs.pn=[...new Set(ou.P.map(p=>p.r).filter(r=>r>0))].sort((a,b)=>a-b);ouR();pxR()}
-function savX(){ou.d=Date.now();const o=loc.get();o.outils={t:'outils',...ou};o.prix={t:'prix',...px};loc.set(o);prs.pn=[...new Set(ou.P.map(p=>p.r).filter(r=>r>0))].sort((a,b)=>a-b);update();if(document.body.dataset.v==='f'||$('dO').open)try{all()}catch(x){}}
+function savX(){ou.d=Date.now();const o=loc.get();o.outils={t:'outils',...ou};o.prix={t:'prix',...px,v:2};loc.set(o);prs.pn=[...new Set(ou.P.map(p=>p.r).filter(r=>r>0))].sort((a,b)=>a-b);update();if(document.body.dataset.v==='f'||$('dO').open)try{all()}catch(x){}}
 // la pièce passe-t-elle avec mes outils ?
 function outW(s,r,l){const w=[];if(!ou||!(r.n>0&&l>0))return w;const Vl=ou.V[s.V];if(Vl>0&&l>Vl+.5)w.push(`Matrice V${s.V} : tu en as ${f1(Vl)} mm, le pli fait ${f1(l)}. Longueur maximum dépassée.`);
  const P=s.po?ou.P.filter(p=>p.r===s.po):ou.P,Pl=P.length?Math.max(...P.map(p=>p.l>0?p.l:prs.len)):prs.len;if(Pl<l-.5)w.push(`Poinçon${s.po?' R'+f1(s.po):''} : ${f1(Pl)} mm au maximum, le pli fait ${f1(l)}.`);
