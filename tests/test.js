@@ -98,7 +98,7 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(!w.some(t => /Matrice V/.test(t)), 'matrice sans longueur : toute la presse');
   for (const [k, v] of [['alu', '6,5'], ['th', '90'], ['tp', '20'], ['tm', '30'], ['mrm', '15'], ['mg', '20']]) await p.fill('#x-' + k, v);
   // d'abord sans laser ni ébavurage, pour vérifier le calcul de l'atelier seul
-  await p.fill('#x-eb', '0'); for (const e of await p.$$('#lpz input[data-k="r"]')) await e.fill('0');
+  await p.fill('#x-eb', '0'); await p.fill('#x-lr1', '0');
   await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(300);
   const unit = await p.evaluate(() => { const t = window.__t, R = t.R; return R.kg; });
   const txt = await p.textContent('#pxl');
@@ -118,13 +118,14 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(Math.abs(eu - prixU * 1.06) < 0.02, `prix en € avec le taux : ${eu} € pour ${prixU} CHF`);
   const de = await dv('€');
   ok(de.startsWith('%PDF-') && de.includes('DEVIS') && de.includes('\x80') && de.includes('TVA 20 %') && de.includes('1 CHF = 1,06'), 'devis € avec le signe €, TVA 20 % et le taux');
-  // laser par paliers : 450 pour 1 pièce, 380 dès 2, 300 dès 10 ; ébavurage au taux de l'atelier
+  // laser progressif : 450 pour 1 pièce, de moins en moins jusqu'à 300 à 20 pièces ; le total monte toujours
   await p.click('nav button:has-text("Outil")'); await p.waitForTimeout(150);
-  const rr = await p.$$('#lpz input[data-k="r"]'); for (const [i, v] of ['450', '380', '300'].entries()) await rr[i].fill(v);
-  await p.fill('#x-eb', '30');
+  await p.fill('#x-lr1', '450'); await p.fill('#x-lrs', '300'); await p.fill('#x-lrn', '20'); await p.fill('#x-eb', '30');
   await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(200);
-  const tier = async q => { await p.fill('#i-qte', q); await p.waitForTimeout(200); return (await p.textContent('#pxl')).match(/à (\d+)\/h/)?.[1]; };
-  ok(await tier('1') === '450' && await tier('5') === '380' && await tier('12') === '300', 'laser : taux par paliers (1 → 450, 5 → 380, 12 → 300)');
+  const rate = async q => { await p.fill('#i-qte', q); await p.waitForTimeout(200); const x = await p.textContent('#pxl'); return { r: +(x.match(/à ([\d,]+)\/h/)?.[1] || '').replace(',', '.'), lz: +(x.match(/laser ([\d\s]+,\d\d) CHF/)?.[1] || '').replace(/\s/g, '').replace(',', '.') }; };
+  const Q = []; for (const q of ['1', '2', '5', '10', '19', '20', '50']) Q.push(await rate(q));
+  ok(Q[0].r === 450 && Q[5].r === 300 && Q[6].r === 300, `laser : 450 pour 1 pièce, 300 dès 20 (${Q.map(q => Math.round(q.r)).join(', ')})`);
+  ok(Q.every((q, i) => !i || (q.r <= Q[i - 1].r && q.lz > Q[i - 1].lz)), 'laser : le taux baisse, le total monte toujours');
   ok(/laser \d+ s, ébavurage/.test(await p.textContent('#pxl')), 'temps de laser et d\'ébavurage affichés');
   await p.fill('#i-qte', '1');
   await p.reload(); await p.waitForFunction(() => window.__t);
