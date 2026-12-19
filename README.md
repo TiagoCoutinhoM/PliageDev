@@ -14,6 +14,8 @@ Elle marche sur téléphone, tablette et ordinateur, et s'installe comme une app
 - Bacs, pièces en biais, suites de tôles (cadres, rives)
 - Matière, épaisseur, V de la matrice, poinçon, et la vraie perte grâce au pli d'essai
 - Contrôle de la presse : longueur, force, pièce qui tape dans le poinçon ou le tablier
+- Mes outils : longueur de chaque matrice et de chaque poinçon, col de cygne ou non. L'appli prévient quand un pli est trop long pour l'outil
+- Mes prix : prix au kg, prix d'un pli, découpe au mètre, mise en route, chute, marge, TVA. Le prix s'affiche sur la feuille, et le devis PDF sort pour une pièce ou une commande
 - Feuille d'atelier PDF, DXF avec calques (contour, plis en haut, plis en bas)
 - Commandes : imbrication des pièces dans la tôle, DXF découpe
 - Plan client PDF, photo d'une pièce ou dessin → DXF

@@ -85,6 +85,31 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
     }
   }
 
+  console.log('Mes outils et devis');
+  await p.goto(URL); await p.waitForFunction(() => window.__t);
+  await p.click('#home [data-go="bbia"]'); await p.waitForTimeout(300);
+  await p.click('nav button:has-text("Outil")'); await p.waitForTimeout(300);
+  const V = await p.evaluate(() => window.__t.S.V);
+  await p.fill('#ov-' + V, '800'); await p.waitForTimeout(150);
+  let w = await p.evaluate(() => window.__t.R.w);
+  ok(w.some(t => new RegExp('Matrice V' + V + ' : tu en as 800').test(t)), `matrice V${V} trop courte signalée`);
+  await p.fill('#ov-' + V, ''); await p.waitForTimeout(150);
+  w = await p.evaluate(() => window.__t.R.w);
+  ok(!w.some(t => /Matrice V/.test(t)), 'matrice sans longueur : toute la presse');
+  for (const [k, v] of [['alu', '6,5'], ['pli', '1,2'], ['dec', '0,8'], ['mr', '15'], ['mg', '20']]) await p.fill('#x-' + k, v);
+  await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(300);
+  const unit = await p.evaluate(() => { const t = window.__t, R = t.R; return R.kg; });
+  const txt = await p.textContent('#pxl');
+  // 1 pièce : (kg × 1,10 × 6,5 + 2 plis × 1,2 + découpe) + 15, puis + 20 %
+  const m = txt.match(/([\d\s]+,\d\d) € HT la pièce/); const prixU = m ? +m[1].replace(/\s/g, '').replace(',', '.') : NaN;
+  const sansDec = ((unit * 1.1 * 6.5 + 2 * 1.2) + 15) * 1.2;
+  ok(prixU > sansDec && prixU < sansDec + 4, `prix sur la feuille : ${prixU} € (matière + plis + mise en route ≈ ${sansDec.toFixed(2)} + découpe)`);
+  const [dv] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#bdev')]);
+  const dt = dv ? fs.readFileSync(await dv.path(), 'latin1') : '';
+  ok(dt.startsWith('%PDF-') && dt.includes('Devis') && dt.includes('\x80'), 'devis PDF avec le signe €');
+  await p.reload(); await p.waitForFunction(() => window.__t);
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('pliage-db')).prix.alu) === 6.5, 'prix gardés après rechargement');
+
   const d = await page({ width: 1280, height: 900 });
   await d.waitForTimeout(300);
   ok(errs.length === 0, 'écran ordinateur sans erreur');
