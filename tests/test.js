@@ -96,14 +96,15 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   await p.fill('#ov-' + V, ''); await p.waitForTimeout(150);
   w = await p.evaluate(() => window.__t.R.w);
   ok(!w.some(t => /Matrice V/.test(t)), 'matrice sans longueur : toute la presse');
-  for (const [k, v] of [['alu', '6,5'], ['pli', '1,2'], ['dec', '0,8'], ['mr', '15'], ['mg', '20']]) await p.fill('#x-' + k, v);
+  for (const [k, v] of [['alu', '6,5'], ['th', '90'], ['tp', '20'], ['tm', '30'], ['mrm', '15'], ['mg', '20']]) await p.fill('#x-' + k, v);
   await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(300);
   const unit = await p.evaluate(() => { const t = window.__t, R = t.R; return R.kg; });
   const txt = await p.textContent('#pxl');
-  // 1 pièce : (kg × 1,10 × 6,5 + 2 plis × 1,2 + découpe) + 15, puis + 20 %
+  // 1 pièce : (kg × 1,10 × 6,5 + (15 min + (30 s + 2 plis × 20 s)) à 90 CHF/h) + 20 %
   const m = txt.match(/([\d\s]+,\d\d) CHF HT la pièce/); const prixU = m ? +m[1].replace(/\s/g, '').replace(',', '.') : NaN;
-  const sansDec = ((unit * 1.1 * 6.5 + 2 * 1.2) + 15) * 1.2;
-  ok(prixU > sansDec && prixU < sansDec + 4, `prix sur la feuille : ${prixU} CHF (matière + plis + mise en route ≈ ${sansDec.toFixed(2)} + découpe)`);
+  const att = (unit * 1.1 * 6.5 + (15 + 70 / 60) * 1.5) * 1.2;
+  ok(Math.abs(prixU - att) < 0.01, `prix à l'heure sur la feuille : ${prixU} CHF (attendu ${att.toFixed(2)})`);
+  ok(/1 min 10 s la pièce \(2 plis\)/.test(txt), 'temps de la pièce affiché');
   ok(/CHF HT la pièce/.test(txt) && !/€/.test(txt), 'prix en CHF seulement tant que le taux est vide');
   const dl = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'latin1') : ''; };
   const dc = await dl('#bdev button[data-c="CHF"]');
