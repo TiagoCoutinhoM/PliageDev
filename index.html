@@ -1302,7 +1302,7 @@ var dvn={},dvc={},logo=null,DV=null;
 const wrap=(t,z,w,b)=>String(t||'').split('\n').flatMap(par=>{const W=par.split(/\s+/).filter(Boolean),o=[];let l='';for(const m of W){const x=l?l+' '+m:m;if(l&&tw(x,z,b)>w){o.push(l);l=m}else l=x}o.push(l);return o});
 const dDate=d=>d.toLocaleDateString('fr-CH');
 function devis(L,D,c=px.dev){const M=v=>money(conv(v,c),c),ink='#111827',gr='#6b7280',li='#e5e7eb',ac='#c2410c',pg=[];let o,y;const d=new Date(),va=Math.max(1,Math.round(px.val||30)),fin=new Date(d.getTime()+va*864e5);
- const foot=()=>{if(px.ent4){o.line(18,284,192,284,li,.3);o.text(105,288.5,px.ent4,8,gr,0,'m',0,170)}};
+ const lim=px.ent4?281:288,foot=()=>{if(px.ent4){o.line(18,284,192,284,li,.3);o.text(105,288.5,px.ent4,8,gr,0,'m',0,170)}};
  const cols=()=>{o.poly([[18,y-4.6],[192,y-4.6],[192,y+2.6],[18,y+2.6]],ink,ink,.1);[[20,'Pos.','s'],[30,'Désignation','s'],[130,'Qté','e'],[160,'Prix unit. HT','e'],[190,'Total HT','e']].forEach(([x,t,a])=>o.text(x,y-1,t,9,'#ffffff',1,a));y+=9};
  const page=(first,tb)=>{o=new Sheet();pg.push(o.a);if(first)return;o.text(18,18,px.ent||'Devis',11,ink,1,'s',0,110);o.text(192,18,'Devis N° '+D.no+' (suite)',10,gr,0,'e');y=30;if(tb)cols()};
  page(1);
@@ -1312,27 +1312,26 @@ function devis(L,D,c=px.dev){const M=v=>money(conv(v,c),c),ink='#111827',gr='#6b
  o.text(192,19,'DEVIS',22,ink,1,'e');o.line(152,24.5,192,24.5,ac,.8);
  [['N°',D.no],['Date',dDate(d)],['Valable jusqu\'au',dDate(fin)],['Votre référence',D.rf]].filter(q=>q[1]).forEach(([a,b],i)=>{o.text(160,30.5+i*4.6,a,8.5,gr,0,'e');o.text(192,30.5+i*4.6,b,9,ink,1,'e',0,30)});
  // adresse du client dans la fenêtre d'enveloppe (à droite), ligne d'expéditeur au-dessus
- const cy=Math.max(52,ly+4),snd=[px.ent,px.ent2,px.npa].filter(Boolean).join(', ');if(snd){o.text(118,cy,snd,6.5,gr,0,'s',0,74);o.line(118,cy+1.4,118+Math.min(74,tw(snd,6.5)),cy+1.4,gr,.12)}
+ const cy=Math.max(50,Math.min(ly-14,58)),snd=[px.ent,px.ent2,px.npa].filter(Boolean).join(', ');if(snd){o.text(118,cy,snd,6.5,gr,0,'s',0,74);o.line(118,cy+1.4,118+Math.min(74,tw(snd,6.5)),cy+1.4,gr,.12)}
  let k=cy+6.5;const A=[[D.cl,10.5,1],[D.co?'À l\'att. de '+D.co:'',10,0],...wrap(D.ad,10,74).slice(0,4).map(l=>[l,10,0])].filter(q=>q[0]);A.forEach(([t,z,b])=>{o.text(118,k,t,z,ink,b,'s',0,74);k+=4.8});
  // objet et introduction sur toute la largeur
- y=Math.max(k+10,cy+34);o.text(18,y,'Devis N° '+D.no+(D.ob?' – '+D.ob:''),12,ink,1,'s',0,174);y+=8;
+ y=Math.max(k+9,ly+7,cy+30);o.text(18,y,'Devis N° '+D.no+(D.ob?' – '+D.ob:''),12,ink,1,'s',0,174);y+=8;
  if(px.int){for(const l of wrap(px.int,10,174)){if(l)o.text(18,y,l,10,ink,0,'s');y+=4.8}y+=4}
  y+=4;cols();
  // les lignes
- let ht=0;L.forEach((q,i)=>{const N=wrap(q.nom,10.5,92,1),h=N.length*4.8+(q.desc?4.4:0)+3.6;if(y+h>250){foot();page(0,1)}
+ let ht=0;L.forEach((q,i)=>{const N=wrap(q.nom,10.5,92,1),h=N.length*4.8+(q.desc?4.4:0)+3.6;if(y+h>lim){foot();page(0,1)}
   o.text(20,y,String(i+1),10,gr,0,'s');N.forEach((l,m)=>o.text(30,y+m*4.8,l,10.5,ink,1,'s'));if(q.desc)o.text(30,y+N.length*4.8-.4,q.desc,8.5,gr,0,'s',0,92);
   o.text(130,y,String(q.n),10,ink,0,'e');o.text(160,y,M(q.t/q.n),10,ink,0,'e');o.text(190,y,M(q.t),10,ink,1,'e');y+=h;o.line(18,y-3.4,192,y-3.4,li,.25);y+=1.6;ht+=q.t});
  // totaux
- const ta=c==='CHF'?px.tvc:px.tva,hc=conv(ht,c),tv=hc*ta/100,tt=c==='CHF'?Math.round((hc+tv)*20)/20:hc+tv;if(y>222){foot();page(0)}y+=3;
+ const ta=c==='CHF'?px.tvc:px.tva,hc=conv(ht,c),tv=hc*ta/100,tt=c==='CHF'?Math.round((hc+tv)*20)/20:hc+tv;const C=[px.cond?'Conditions de paiement : '+px.cond:'',`Offre valable ${va} jours, jusqu'au ${dDate(fin)}.`].filter(Boolean).flatMap(t=>wrap(t,9,88));if(y+30+(c!==px.dev?5:0)>lim){foot();page(0)}y+=3;let yc=y;C.forEach(t=>{o.text(18,yc,t,9,gr,0,'s',0,90);yc+=4.6});
  [['Total HT',hc],[`TVA ${f1(ta)} %`,tv]].forEach(([t,v])=>{o.text(150,y,t,10,gr,0,'e');o.text(190,y,money(v,c),10,ink,0,'e');y+=6});y+=3;
  o.poly([[118,y-4.4],[192,y-4.4],[192,y+3.4],[118,y+3.4]],ink,ink,.1);o.text(121,y,'Total TTC',11.5,'#ffffff',1,'s');o.text(190,y,money(tt,c),11.5,'#ffffff',1,'e');y+=6;
  if(c!==px.dev){o.text(192,y,`Montants convertis : 1 CHF = ${String(px.tx).replace('.',',')} €`,8.5,gr,0,'e');y+=5}
  // remarque, conditions, formule de politesse, signature et bon pour accord
- y+=4;const Rq=wrap(D.re,9.5,174),C=[px.cond?'Conditions de paiement : '+px.cond:'',`Offre valable ${va} jours, jusqu'au ${dDate(fin)}.`].filter(Boolean),F=wrap(px.fin,10,174);
- const need=4+(D.re?8+Rq.length*4.6:0)+C.length*4.6+4+(px.fin?F.length*4.8+4:0)+23;if(y+need>(px.ent4?282:287)){foot();page(0)}
+ y=Math.max(y,yc)+4;const Rq=wrap(D.re,9.5,174),F=wrap(px.fin,10,174);
+ const need=(D.re?8+Rq.length*4.6:0)+(px.fin?F.length*4.8+4:0)+23;if(y+need>lim){foot();page(0)}
  if(D.re){o.text(18,y,'Remarque',9.5,ink,1,'s');y+=5;Rq.forEach(l=>{o.text(18,y,l,9.5,ink,0,'s');y+=4.6});y+=3}
- C.forEach(t=>{o.text(18,y,t,9,gr,0,'s',0,174);y+=4.6});y+=4;
- if(px.fin){F.forEach(l=>{if(l)o.text(18,y,l,10,ink,0,'s');y+=4.8});y+=4}
+  if(px.fin){F.forEach(l=>{if(l)o.text(18,y,l,10,ink,0,'s');y+=4.8});y+=4}
  
  o.poly([[112,y],[192,y],[192,y+22],[112,y+22]],'#ffffff',li,.3);o.text(115,y+5,'Bon pour accord',9.5,ink,1,'s');o.text(115,y+10,'Date, nom et signature du client',8,gr,0,'s');
  foot();pg.forEach((a,i)=>{if(pg.length>1)a.push(['t',192,293,`Page ${i+1} / ${pg.length}`,8,gr,0,'e',0])});return pg}
