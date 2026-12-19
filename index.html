@@ -1333,7 +1333,7 @@ function devis(L,D,c=px.dev){const M=v=>money(conv(v,c),c),ink='#111827',gr='#6b
  if(D.re){o.text(18,y,'Remarque',9.5,ink,1,'s');y+=5;Rq.forEach(l=>{o.text(18,y,l,9.5,ink,0,'s');y+=4.6});y+=3}
  C.forEach(t=>{o.text(18,y,t,9,gr,0,'s',0,174);y+=4.6});y+=4;
  if(px.fin){F.forEach(l=>{if(l)o.text(18,y,l,10,ink,0,'s');y+=4.8});y+=4}
- if(px.ent)o.text(18,y+4,px.ent,10,ink,1,'s',0,88);if(px.sig)o.text(18,y+18,px.sig,9.5,ink,0,'s',0,88);
+ o.poly([[18,y],[98,y],[98,y+22],[18,y+22]],'#ffffff',li,.3);o.text(21,y+5,px.ent?'Pour '+px.ent:'Établi par',9.5,ink,1,'s',0,74);o.text(21,y+10,'Date et signature',8,gr,0,'s');if(px.sig)o.text(21,y+19,px.sig,8.5,ink,0,'s',0,74);
  o.poly([[112,y],[192,y],[192,y+22],[112,y+22]],'#ffffff',li,.3);o.text(115,y+5,'Bon pour accord',9.5,ink,1,'s');o.text(115,y+10,'Date, nom et signature du client',8,gr,0,'s');
  foot();pg.forEach((a,i)=>{if(pg.length>1)a.push(['t',192,293,`Page ${i+1} / ${pg.length}`,8,gr,0,'e',0])});return pg}
 const pxLine=(s,r,f,t,n)=>{const dm=f?(()=>{const X=f.out.map(p=>p[0]),Y=f.out.map(p=>p[1]);return f1(Math.max(...X)-Math.min(...X))+' × '+f1(Math.max(...Y)-Math.min(...Y))})():'',nm=nomF(s);return{nom0:nm,nom:dvn[nm]||nm,desc:[MA[s.mat]+' '+f1(s.T)+' mm',dm?'à plat '+dm:''].filter(Boolean).join(', '),t,n}};
