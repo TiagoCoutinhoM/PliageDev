@@ -1302,7 +1302,7 @@ var dvn={},dvc={},logo=null,DV=null;
 const wrap=(t,z,w,b)=>String(t||'').split('\n').flatMap(par=>{const W=par.split(/\s+/).filter(Boolean),o=[];let l='';for(const m of W){const x=l?l+' '+m:m;if(l&&tw(x,z,b)>w){o.push(l);l=m}else l=x}o.push(l);return o});
 const dDate=d=>d.toLocaleDateString('fr-CH');
 function devis(L,D,c=px.dev){const M=v=>money(conv(v,c),c),ink='#111827',gr='#6b7280',li='#e5e7eb',ac='#c2410c',pg=[];let o,y;const d=new Date(),va=Math.max(1,Math.round(px.val||30)),fin=new Date(d.getTime()+va*864e5);
- const foot=()=>{o.line(18,281,192,281,li,.3);const a=[px.ent,[px.ent2,px.npa].filter(Boolean).join(', '),px.ent3&&'Tél. '+px.ent3,px.mail,px.web].filter(Boolean).join('  ·  ');if(a)o.text(105,285,a,8,gr,0,'m',0,170);if(px.ent4)o.text(105,289,px.ent4,8,gr,0,'m',0,170)};
+ const foot=()=>{if(px.ent4){o.line(18,284,192,284,li,.3);o.text(105,288.5,px.ent4,8,gr,0,'m',0,170)}};
  const cols=()=>{o.poly([[18,y-4.6],[192,y-4.6],[192,y+2.6],[18,y+2.6]],ink,ink,.1);[[20,'Pos.','s'],[30,'Désignation','s'],[130,'Qté','e'],[160,'Prix unit. HT','e'],[190,'Total HT','e']].forEach(([x,t,a])=>o.text(x,y-1,t,9,'#ffffff',1,a));y+=9};
  const page=(first,tb)=>{o=new Sheet();pg.push(o.a);if(first)return;o.text(18,18,px.ent||'Devis',11,ink,1,'s',0,110);o.text(192,18,'Devis N° '+D.no+' (suite)',10,gr,0,'e');y=30;if(tb)cols()};
  page(1);
@@ -1329,7 +1329,7 @@ function devis(L,D,c=px.dev){const M=v=>money(conv(v,c),c),ink='#111827',gr='#6b
  if(c!==px.dev){o.text(192,y,`Montants convertis : 1 CHF = ${String(px.tx).replace('.',',')} €`,8.5,gr,0,'e');y+=5}
  // remarque, conditions, formule de politesse, signature et bon pour accord
  y+=4;const Rq=wrap(D.re,9.5,174),C=[px.cond?'Conditions de paiement : '+px.cond:'',`Offre valable ${va} jours, jusqu'au ${dDate(fin)}.`].filter(Boolean),F=wrap(px.fin,10,174);
- const need=4+(D.re?8+Rq.length*4.6:0)+C.length*4.6+4+(px.fin?F.length*4.8+4:0)+23;if(y+need>279){foot();page(0)}
+ const need=4+(D.re?8+Rq.length*4.6:0)+C.length*4.6+4+(px.fin?F.length*4.8+4:0)+23;if(y+need>(px.ent4?282:287)){foot();page(0)}
  if(D.re){o.text(18,y,'Remarque',9.5,ink,1,'s');y+=5;Rq.forEach(l=>{o.text(18,y,l,9.5,ink,0,'s');y+=4.6});y+=3}
  C.forEach(t=>{o.text(18,y,t,9,gr,0,'s',0,174);y+=4.6});y+=4;
  if(px.fin){F.forEach(l=>{if(l)o.text(18,y,l,10,ink,0,'s');y+=4.8});y+=4}
