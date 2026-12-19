@@ -118,6 +118,20 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   await p.reload(); await p.waitForFunction(() => window.__t);
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('pliage-db')).prix.alu) === 6.5, 'prix gardés après rechargement');
 
+  // rive de balcon + dilatation d'angle (tout le profil) : cotes de pliage et prix des pièces posées
+  await p.click('#home [data-go="bmod"]'); await p.waitForTimeout(400); await p.click('#gm button:has-text("Rive de balcon")'); await p.waitForTimeout(500);
+  await p.locator('#dS button:visible', { hasText: 'Pièces posées' }).first().click(); await p.waitForTimeout(300);
+  await p.evaluate(() => document.getElementById('pak').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#dAc button[data-f="fk"][data-v="p"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.getElementById('po').click()); await p.waitForTimeout(300);
+  if (await p.isVisible('#so')) await p.click('#so');
+  await p.click('nav button:has-text("Feuille")'); await p.waitForTimeout(600);
+  const dil = await p.$$eval('#more svg', a => a.map(s => s.textContent).find(t => /Tôle à plat, face visible en haut/.test(t) && /Dilatation/.test(t)) || '');
+  ok(/C \(le coin\)/.test(dil) && (dil.match(/\d+,\d/g) || []).length >= 6, 'dilatation : cotes des plis et du coin sur la feuille');
+  ok(/Dont pièces posées/.test(await p.textContent('#pxl')), 'prix : pièces posées comptées');
+  const dd = await dl('#bdev button[data-c="CHF"]');
+  ok(/Dilatation d'angle/.test(dd), 'devis : ligne de la dilatation');
+
   const d = await page({ width: 1280, height: 900 });
   await d.waitForTimeout(300);
   ok(errs.length === 0, 'écran ordinateur sans erreur');
