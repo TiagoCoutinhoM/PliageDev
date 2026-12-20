@@ -41,4 +41,9 @@ await P.waitForTimeout(3500);await N.evaluate(()=>window.__t.sync());await N.wai
 ok(await N.evaluate(()=>document.getElementById('x-ent')?.value)==='PC final','aller-retour PC -> natel');
 await P.evaluate(()=>{window.confirm=()=>true;document.getElementById('syo').click()});await P.waitForTimeout(300);
 ok(/Se connecter/.test(await P.textContent('#syb'))&&await P.evaluate(()=>JSON.parse(localStorage.getItem('pliage-db')).prix?.ent)==='PC final','déconnexion : données gardées');
+// langues : anglais et portugais
+for(const [lg,h,dv] of [['en','What are we bending?','QUOTE'],['pt','O que vamos dobrar?','ORÇAMENTO']]){const c=await b.newContext({serviceWorkers:'block'});await c.addInitScript(l=>localStorage.setItem('pliage-lang',l),lg);const p=await c.newPage();await p.goto(URL);await p.waitForFunction(()=>window.__t);await p.waitForTimeout(300);
+ ok((await p.textContent('#vp h1, .pg h1')).trim()===h||(await p.evaluate(()=>document.body.innerText)).includes(h),lg+' : accueil traduit');
+ const pdf=await p.evaluate(async()=>{const t=window.__t;let r=t.pdf(...t.devis([{nom:'Cornière 50/50',desc:'Alu 2 mm',n:1,t:10}],{cl:'X',co:'Y',ad:'Z',no:'1',ob:'',rf:''},'CHF'));if(r instanceof Blob)r=new Uint8Array(await r.arrayBuffer());return Array.from(r,c=>String.fromCharCode(c)).join('')});
+ ok(pdf.includes(dv.normalize('NFC').replace('Ç','\xc7'))||pdf.includes(dv),lg+' : devis PDF traduit');await c.close()}
 await b.close();server.close();console.log(fails?`\n${fails} test(s) en échec.`:'\nSynchro : tout est bon.');process.exit(fails?1:0)})();
