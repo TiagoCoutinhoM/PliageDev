@@ -1,0 +1,1 @@
+window.PLX={en:{},pt:{}};

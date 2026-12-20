@@ -24,9 +24,9 @@ const P=await pc.newPage(),N=await na.newPage();
 for(const p of [P,N]){await p.goto(URL);await p.waitForFunction(()=>window.__t)}
 // le PC a des prix, le natel rien
 await P.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pliage-db')||'{}');o.prix={t:'prix',v:5,ent:'TDesign',tp:45,th:95};localStorage.setItem('pliage-db',JSON.stringify(o))});await P.reload();await P.waitForFunction(()=>window.__t);
-const login=async(p,pw='motdepasse1')=>{await p.click('nav button:has-text("Fiches")').catch(()=>{});await p.evaluate(()=>{document.getElementById('vl')?.classList;});await p.fill('#sye','a@b.ch');await p.fill('#syp',pw);await p.evaluate(()=>document.getElementById('syl').click());await p.waitForTimeout(800)};
+const login=async(p,pw='motdepasse1')=>{if(!(await p.isVisible('#dU')))await p.click('#acc');await p.fill('#sye','a@b.ch');await p.fill('#syp',pw);await p.evaluate(()=>document.getElementById('syl').click());await p.waitForTimeout(800)};
 await login(P,'faux12345');ok(/faux/.test(await P.textContent('#sym')),'mauvais mot de passe : '+await P.textContent('#sym'));
-await login(P);ok(/Connecté/.test(await P.textContent('#syb')),'PC connecté');await P.waitForTimeout(800);
+await login(P);ok(/a@b\.ch/.test(await P.textContent('#syb'))&&/Abonnement/.test(await P.textContent('#syb')),'PC connecté, espace compte affiché');await P.waitForTimeout(800);
 ok(db.has('prix')&&db.get('prix').v.ent==='TDesign','prix du PC dans le compte');
 await login(N);await N.waitForTimeout(1000);
 ok(await N.evaluate(()=>JSON.parse(localStorage.getItem('pliage-db')).prix?.ent)==='TDesign','prix arrivés sur le natel');
