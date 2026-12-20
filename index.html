@@ -1411,11 +1411,11 @@ function syR(){const m=sy.get(),e=$('syst');$('acc').classList.toggle('in',!!m.s
 function syM(t,er){syMsg=t;syErr=!!er;const e=$('sym');if(e){e.className='msg'+(er?' err':'');e.textContent=t}}
 const PLAN={lancement:['Lancement','Gratuit pendant le lancement : toutes les fonctions, synchro comprise.'],essai:['Essai','Essai gratuit, toutes les fonctions.'],pro:['Pro','Toutes les fonctions, synchro sur tous tes appareils.'],atelier:['Atelier','Plusieurs postes dans le même atelier.']};
 async function syPlan(){try{const r=await sbF('/rest/v1/pliage_profil?select=plan,fin');const m=sy.get();if(!m.s)return;m.plan=r?.[0]||{plan:'lancement'};sy.set(m);if($('dU').open)syUI()}catch(x){}}
-let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
+
 function syUI(){const m=sy.get(),b=$('syb');syR();$('bmi').textContent=m.s?'Tes fiches sont aussi dans ton compte. Tu peux quand même en garder une copie.':'Tes fiches sont seulement sur cet appareil.';
  const lg=`<div class="us"><h3>Langue de l'appli</h3><div class="lgc" id="lgc">${[['fr','Français'],['en','English'],['pt','Português']].map(([k,t])=>`<button data-l="${k}" data-nt class="${LG===k?'on':''}">${t}</button>`).join('')}</div></div>`;
- const st=standalone()?'':`<div class="us"><h3>Installer l'appli</h3><p class="msg">${instP?'Mets Pliage sur ton écran d\'accueil, comme une vraie appli.':/iPhone|iPad/.test(navigator.userAgent)?'Dans Safari : touche Partager, puis « Sur l\'écran d\'accueil ».':'Dans le menu du navigateur : « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».'}</p>${instP?'<div class="row"><button id="uin">Installer</button></div>':''}</div>`;
- const bind=()=>{b.querySelectorAll('#lgc button').forEach(x=>x.onclick=()=>{if(x.dataset.l===LG)return;try{localStorage.setItem('pliage-lang',x.dataset.l)}catch(e){}location.reload()});if($('uin'))$('uin').onclick=async()=>{instP.prompt();await instP.userChoice.catch(()=>{});instP=null;syUI()}};
+ const st='';
+ const bind=()=>{b.querySelectorAll('#lgc button').forEach(x=>x.onclick=()=>{if(x.dataset.l===LG)return;try{localStorage.setItem('pliage-lang',x.dataset.l)}catch(e){}location.reload()})};
  if(m.s&&syRec){b.innerHTML=`<div class="us"><h3>Nouveau mot de passe</h3><label>Nouveau mot de passe<input id="syp2" type="password" autocomplete="new-password"></label><div class="row"><button id="syk" class="go">Enregistrer</button></div><p class="msg" id="sym" role="status" style="margin-top:10px"></p></div>`;
   $('syk').onclick=async()=>{const p=$('syp2').value;if(p.length<8){syM('Au moins 8 caractères.',1);return}try{await sbF('/auth/v1/user',{m:'PUT',b:{password:p}});syRec=0;syMsg='Mot de passe changé.';syErr=0;syUI();sync()}catch(x){syM(syFr(x),1)}};return}
  if(m.s){const pl=PLAN[m.plan?.plan]||PLAN.lancement,fin=m.plan?.fin?' Jusqu\'au '+new Date(m.plan.fin).toLocaleDateString('fr-CH')+'.':'',dn=Math.max(0,(px.dn||1)-1),nc=Object.keys(dvc||{}).length;
