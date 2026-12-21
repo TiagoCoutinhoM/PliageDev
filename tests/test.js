@@ -151,6 +151,19 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(await p.inputValue('#dvl input') === 'Rive gauche, nom choisi', 'devis : le nom choisi revient la fois suivante');
   await p.click('#dvx');
 
+  // suite : une tôle modifiée à part et une dilatation d'angle par coin
+  const u = await page({ width: 390, height: 844 });
+  await u.evaluate(() => { const S = { c: [{ v: 50, m: 'ext' }, { v: 100, m: 'ext' }, { v: 50, m: 'ext' }], p: [{ a: 90, s: 'bas' }, { a: 90, s: 'bas' }], h: 0, o: null, mat: 'alu', T: 2, V: 12, R: '', W: 1000, inf: { piece: 'Couvertine', long: '1000' }, ok: true, kind: 'profil', su: { e: [{ L: 1000 }, { L: 800, a: 90, d: 'g', t: 'o' }, { L: 1200, a: 90, d: 'g', t: 'o' }] }, acc: [{ t: 'k', T: 1, side: 'i', L: 100, jeu: .5, f: 'b' }] }; localStorage.setItem('pliage', JSON.stringify({ S, curId: null, n: false })) });
+  await u.reload(); await u.waitForFunction(() => window.__t); await u.waitForTimeout(300);
+  await u.evaluate(() => window.__t.openS()); await u.waitForTimeout(300);
+  await u.click('#sr [data-u="2"]'); await u.click('#sp [data-o=m]'); await u.waitForTimeout(300);
+  ok(await u.isVisible('#hsb') && await u.evaluate(() => !window.__t.S.su), 'suite : tôle 2 ouverte seule');
+  await u.evaluate(() => { window.__t.S.c[0].v = 80 }); await u.click('#hsbb'); await u.waitForTimeout(300);
+  ok(JSON.stringify(await u.evaluate(() => window.__t.suite(window.__t.S).P.map(q => q.s.c[0].v))) === '[50,80,50]', 'suite : seule la tôle 2 a changé');
+  await u.evaluate(() => document.getElementById('dS').close()); await u.evaluate(() => window.__t.openP()); await u.waitForTimeout(400);
+  await u.click('[data-f=dup]'); await u.waitForTimeout(200);
+  ok(JSON.stringify(await u.evaluate(() => window.__t.accParts(window.__t.S).filter(x => x.kind === 'k').map(x => x.n))) === '[1,1]', 'suite : une dilatation par coin');
+
   const d = await page({ width: 1280, height: 900 });
   await d.waitForTimeout(300);
   ok(errs.length === 0, 'écran ordinateur sans erreur');
