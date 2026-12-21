@@ -161,8 +161,15 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   await u.evaluate(() => { window.__t.S.c[0].v = 80 }); await u.click('#hsbb'); await u.waitForTimeout(300);
   ok(JSON.stringify(await u.evaluate(() => window.__t.suite(window.__t.S).P.map(q => q.s.c[0].v))) === '[50,80,50]', 'suite : seule la tôle 2 a changé');
   await u.evaluate(() => document.getElementById('dS').close()); await u.evaluate(() => window.__t.openP()); await u.waitForTimeout(400);
-  await u.click('[data-f=dup]'); await u.waitForTimeout(200);
-  ok(JSON.stringify(await u.evaluate(() => window.__t.accParts(window.__t.S).filter(x => x.kind === 'k').map(x => x.n))) === '[1,1]', 'suite : une dilatation par coin');
+  const kp = () => u.evaluate(() => JSON.stringify(window.__t.accParts(window.__t.S).filter(x => x.kind === 'k').map(x => [x.n, x.a.L, x.a.f, x.g.err || '', x.g.pz ? 1 : 0])));
+  await u.click('[data-f=ksel][data-v="2"]'); await u.evaluate(() => { const i = document.querySelector('[data-f=L]'); i.value = '150'; i.dispatchEvent(new Event('change', { bubbles: true })) }); await u.waitForTimeout(200);
+  ok(await kp() === '[[1,100,"b","",0],[1,150,"b","",0]]', 'dilatation : un coin réglé à part ' + await kp());
+  await u.click('[data-f=fk][data-v=p]'); await u.waitForTimeout(200);
+  ok(/Faces A à C/.test(await u.textContent('#pl .ps')), 'dilatation : faces choisies pour ce coin');
+  await u.click('[data-f=ksel][data-v="1"]'); await u.click('[data-f=kpz]'); await u.waitForTimeout(400);
+  ok(await u.isVisible('#hsb'), 'dilatation : ouverte seule pour la retoucher');
+  await u.evaluate(() => { window.__t.S.c[0].v = 120 }); await u.click('#hsbb'); await u.waitForTimeout(400);
+  ok(/Retouchée à la main/.test(await u.textContent('#pl .ps')) && JSON.parse(await kp()).some(x => x[4]), 'dilatation : retouche gardée dans son coin');
   await u.evaluate(() => localStorage.removeItem('pliage')); await u.close();
 
   const d = await page({ width: 1280, height: 900 });
