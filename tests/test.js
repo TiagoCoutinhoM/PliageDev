@@ -163,11 +163,12 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   await u.evaluate(() => document.getElementById('dS').close()); await u.evaluate(() => window.__t.openP()); await u.waitForTimeout(400);
   await u.click('[data-f=dup]'); await u.waitForTimeout(200);
   ok(JSON.stringify(await u.evaluate(() => window.__t.accParts(window.__t.S).filter(x => x.kind === 'k').map(x => x.n))) === '[1,1]', 'suite : une dilatation par coin');
+  await u.evaluate(() => localStorage.removeItem('pliage')); await u.close();
 
   const d = await page({ width: 1280, height: 900 });
   await d.waitForTimeout(300);
   ok(errs.length === 0, 'écran ordinateur sans erreur');
-  await d.click('#home [data-go="bnew"]'); await d.waitForTimeout(400);
+  await d.click('#home [data-go="bnew"]'); await d.waitForTimeout(900);
   await d.keyboard.type('120'); await d.keyboard.press('Enter'); await d.keyboard.type('80'); await d.waitForTimeout(200);
   const a = await d.evaluate(() => window.__t.S.c[0].v);
   await d.keyboard.press('Control+z'); await d.waitForTimeout(200);
