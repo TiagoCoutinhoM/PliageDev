@@ -172,22 +172,31 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(/Retouchée à la main/.test(await u.textContent('#pl .ps')) && JSON.parse(await kp()).some(x => x[4]), 'dilatation : retouche gardée dans son coin');
   await u.evaluate(() => localStorage.removeItem('pliage')); await u.close();
 
-  // projet en kit : l'exemple, les tenons et fentes, le DXF, la réponse de Claude collée, l'enregistrement
+  // projet en kit : les modèles tout prêts (3 façons chacun), la 3D, les cotes, le DXF, Claude, l'enregistrement
   const pj = await page({ width: 390, height: 844 });
-  await pj.click('#hpj'); await pj.waitForSelector('#pjpe'); await pj.click('#pjpe'); await pj.waitForTimeout(300);
-  const st = await pj.evaluate(() => window.__pj.build(window.__pj.cur).map(q => [q.nm, q.slot.length, q.out.length, q.warn.length]));
-  ok(st.length === 6 && st[0][1] === 4 && st[2][1] === 3 && st[2][2] === 12 && st.every(q => !q[3]), 'projet : tenons et fentes calculés tout seuls ' + JSON.stringify(st.map(q => q[1])));
+  await pj.click('#hpj'); await pj.waitForSelector('#pj [data-t="bbq"]');
+  const all = await pj.evaluate(() => { const A = window.__pj, o = []; for (const id of ['bbq', 'caisse', 'etag', 'arm', 'four', 'jard']) for (let i = 0; i < 3; i++) { const P = A.build(A.make(id, i, { T: 2 })); o.push([id + i, P.filter(q => !q.lib && !q.link.size).length, P.reduce((t, q) => t + q.warn.length, 0), P.reduce((t, q) => t + q.slot.length, 0)]) } return o });
+  ok(all.length === 18 && all.every(q => !q[1] && !q[2] && q[3] > 5), 'projet : 18 modèles, tout tient par tenons et fentes ' + JSON.stringify(all.filter(q => q[1] || q[2] || q[3] <= 5)));
+  const nt = await pj.evaluate(() => { const A = window.__pj, P = A.build(A.make('arm', 2, { T: 2 })); return P.filter(q => q.out.length > 4 + 4 * q.slot.length).length });
+  ok(nt >= 3, 'projet : entailles croisées dans le casier');
+  await pj.click('#pj [data-t="bbq"]'); await pj.waitForFunction(() => [...document.querySelectorAll('#pj .vs .k')].filter(x => /pièces/.test(x.textContent)).length === 3, null, { timeout: 20000 });
+  ok(await pj.locator('#pj .vs img[src^="data:image"]').count() === 3 || !(await pj.evaluate(() => window.__pj.gl)), 'projet : 3 modèles en images 3D');
+  await pj.locator('#pj .vs button').nth(1).click(); await pj.waitForSelector('#pjbc');
+  ok(/pieds en X/.test(await pj.textContent('#pj .t h1')), 'projet : modèle choisi ouvert en 3D');
+  await pj.click('#pjbx'); await pj.waitForTimeout(300); await pj.click('#pjbc'); await pj.fill('#pjpb [data-k=H]', '500'); await pj.waitForTimeout(900);
+  ok(await pj.evaluate(() => window.__pj.cur.tpl.d.H) === 500, 'projet : les cotes refont le modèle');
   await pj.click('#pjbl'); await pj.waitForTimeout(200);
   const [pjd] = await Promise.all([pj.waitForEvent('download'), pj.click('[data-g]')]);
   const dx = require('fs').readFileSync(await pjd.path(), 'utf8');
-  ok(/ENTITIES[\s\S]*FLANC_GAUCHE[\s\S]*EOF/.test(dx) && (dx.match(/POLYLINE/g) || []).length > 100, 'projet : DXF imbriqué de toutes les pièces');
-  await pj.click('.bk'); await pj.click('#pjpa'); await pj.fill('#pjpd', 'barbecue');
-  const pr = await pj.evaluate(() => import('./proj.js').then(m => [m.prompt('barbecue', { mat: 'acier', T: 2, X: 3000, Y: 1500 }), JSON.stringify({ variantes: [m.EXEMPLE, { ...m.EXEMPLE, nom: 'Deux' }, { ...m.EXEMPLE, nom: 'Trois' }] })]));
-  ok(/barbecue/.test(pr[0]) && /"variantes"/.test(pr[0]), 'projet : demande pour Claude');
-  await pj.fill('#pjpr', 'Voici :\n```json\n' + pr[1] + '\n```\nBonne chance'); await pj.click('#pjpv'); await pj.waitForTimeout(400);
-  ok(await pj.locator('.vs button').count() === 3, 'projet : 3 modèles à choisir');
-  await pj.locator('.vs button').nth(1).click(); await pj.waitForTimeout(200); await pj.click('#pjbs'); await pj.click('.bk'); await pj.waitForTimeout(200);
-  ok(/Deux/.test(await pj.textContent('#pj .lst')), 'projet : enregistré dans mes projets');
+  ok(/ENTITIES[\s\S]*PIED_EN_LONG[\s\S]*EOF/.test(dx) && (dx.match(/POLYLINE/g) || []).length > 20, 'projet : DXF imbriqué de toutes les pièces');
+  await pj.click('#pjbs'); await pj.waitForTimeout(200);
+  const rep = await pj.evaluate(() => import('./proj.js').then(m => [m.prompt('porte-bûches', { mat: 'acier', T: 2, X: 3000, Y: 1500 }), JSON.stringify({ variantes: [m.save(m.make('caisse', 0, { T: 2 })), m.save(m.make('caisse', 1, { T: 2 })), m.save(m.make('jard', 2, { T: 2 }))].map(v => ({ ...v, tpl: undefined })) })]));
+  ok(/porte-bûches/.test(rep[0]) && /FRANCHEMENT DIFFÉRENTS/.test(rep[0]) && /"pieces"/.test(rep[0]), 'projet : demande pour Claude avec exemple');
+  await pj.evaluate(() => window.__pj.ai()); await pj.click('#pjpc'); await pj.waitForSelector('#pjpr');
+  await pj.fill('#pjpr', 'Voici :\n```json\n' + rep[1] + '\n```\nBonne chance'); await pj.click('#pjpv'); await pj.waitForTimeout(400);
+  ok(await pj.locator('#pj .vs button').count() === 3, 'projet : réponse de Claude, 3 modèles à choisir');
+  await pj.evaluate(() => window.__pj.home()); await pj.waitForTimeout(200);
+  ok(/pieds en X/.test(await pj.textContent('#pj .lst')), 'projet : enregistré dans mes projets');
   await pj.close();
 
   const d = await page({ width: 1280, height: 900 });
