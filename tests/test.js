@@ -172,6 +172,24 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   ok(/Retouchée à la main/.test(await u.textContent('#pl .ps')) && JSON.parse(await kp()).some(x => x[4]), 'dilatation : retouche gardée dans son coin');
   await u.evaluate(() => localStorage.removeItem('pliage')); await u.close();
 
+  // projet en kit : l'exemple, les tenons et fentes, le DXF, la réponse de Claude collée, l'enregistrement
+  const pj = await page({ width: 390, height: 844 });
+  await pj.click('#hpj'); await pj.waitForSelector('#pjpe'); await pj.click('#pjpe'); await pj.waitForTimeout(300);
+  const st = await pj.evaluate(() => window.__pj.build(window.__pj.cur).map(q => [q.nm, q.slot.length, q.out.length, q.warn.length]));
+  ok(st.length === 6 && st[0][1] === 4 && st[2][1] === 3 && st[2][2] === 12 && st.every(q => !q[3]), 'projet : tenons et fentes calculés tout seuls ' + JSON.stringify(st.map(q => q[1])));
+  await pj.click('#pjbl'); await pj.waitForTimeout(200);
+  const [pjd] = await Promise.all([pj.waitForEvent('download'), pj.click('[data-g]')]);
+  const dx = require('fs').readFileSync(await pjd.path(), 'utf8');
+  ok(/ENTITIES[\s\S]*FLANC_GAUCHE[\s\S]*EOF/.test(dx) && (dx.match(/POLYLINE/g) || []).length > 100, 'projet : DXF imbriqué de toutes les pièces');
+  await pj.click('.bk'); await pj.click('#pjpa'); await pj.fill('#pjpd', 'barbecue');
+  const pr = await pj.evaluate(() => import('./proj.js').then(m => [m.prompt('barbecue', { mat: 'acier', T: 2, X: 3000, Y: 1500 }), JSON.stringify({ variantes: [m.EXEMPLE, { ...m.EXEMPLE, nom: 'Deux' }, { ...m.EXEMPLE, nom: 'Trois' }] })]));
+  ok(/barbecue/.test(pr[0]) && /"variantes"/.test(pr[0]), 'projet : demande pour Claude');
+  await pj.fill('#pjpr', 'Voici :\n```json\n' + pr[1] + '\n```\nBonne chance'); await pj.click('#pjpv'); await pj.waitForTimeout(400);
+  ok(await pj.locator('.vs button').count() === 3, 'projet : 3 modèles à choisir');
+  await pj.locator('.vs button').nth(1).click(); await pj.waitForTimeout(200); await pj.click('#pjbs'); await pj.click('.bk'); await pj.waitForTimeout(200);
+  ok(/Deux/.test(await pj.textContent('#pj .lst')), 'projet : enregistré dans mes projets');
+  await pj.close();
+
   const d = await page({ width: 1280, height: 900 });
   await d.waitForTimeout(300);
   ok(errs.length === 0, 'écran ordinateur sans erreur');
