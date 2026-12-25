@@ -1096,7 +1096,7 @@ $('hpho').onclick=$('bpho').onclick=async()=>{$('dA').close();stopA();let m;try{
 // ---------- dessin ou logo pour le laser, dans dessin.js
 // projet en kit : plusieurs tôles emboîtées, proposées par Claude, découpées au laser
 function prixPj(L){if(!pxOn()||!L.length)return null;const n=L.reduce((t,q)=>t+q.n,0),h=px.th/60,m=1+px.mg/100,rl=rateL(n);let M=0,T=0,W=0;for(const q of L){M+=q.kg*q.n*(1+px.ch/100)*(px[q.mat]||0);if(rl)T+=q.n*(q.lc/1000/vit(q.mat,q.T)+q.pc*px.lam/60);W+=q.n*(px.tm/60+q.lc/1000*px.eb/60)}const lz=rl?Math.max(px.lmin,(T+px.lmr)/60*rl):0;return{t:(M+(px.mrm+W)*h+lz)*m,tl:T,mat:M*m,lz:lz*m}}
-const pjCtx=()=>({mat:S.mat||'acier',T:S.T>0?S.T:2,X:prs.X||3000,Y:prs.Y||1500,money:v=>money(v),price:prixPj,list:()=>Object.entries(loc.get()).filter(([,v])=>v?.t==='proj'&&v.p).map(([id,v])=>({id,...v})).sort((a,b)=>b.d-a.d),save:(id,pj)=>{id=id||'pj'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put(id,{t:'proj',d:Date.now(),p:pj});return id},api:a=>{window.__pj=a}});
+const pjCtx=()=>({mat:S.mat||'acier',T:S.T>0?S.T:2,X:prs.X||3000,Y:prs.Y||1500,money:v=>money(v),price:prixPj,Sheet,pdf,give,head:()=>({ent:px?.ent||'',logo}),list:()=>Object.entries(loc.get()).filter(([,v])=>v?.t==='proj'&&v.p).map(([id,v])=>({id,...v})).sort((a,b)=>b.d-a.d),save:(id,pj)=>{id=id||'pj'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put(id,{t:'proj',d:Date.now(),p:pj});return id},api:a=>{window.__pj=a}});
 $('hpj').onclick=async()=>{stopA();let m;try{m=await import('./proj.js')}catch(x){return}m.open(pjCtx())};
 $('hdes').onclick=$('bdes').onclick=async()=>{$('dA').close();stopA();let m;try{m=await import('./dessin.js')}catch(x){return}m.open({give,T:S.T>0?S.T:2})};
 // ---------- dessin au doigt
